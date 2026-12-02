@@ -19,7 +19,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Get version
         id: version
@@ -140,22 +140,6 @@ jobs:
             rm -rf skins-release
           fi
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ steps.version.outputs.version }}
-          name: Soccer Mod ${{ steps.version.outputs.version }}
-          body: ${{ steps.changelog.outputs.changelog }}
-          draft: false
-          prerelease: false
-          files: |
-            soccer-mod-${{ steps.version.outputs.version }}.zip
-            maps-${{ steps.version.outputs.version }}.zip
-            skins-${{ steps.version.outputs.version }}.zip
-            manifest.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Generate manifest with file sizes
         run: |
           python3 -c "
@@ -173,9 +157,25 @@ jobs:
           print('Generated manifest with file sizes')
           "
 
+      - name: Create Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: Soccer Mod ${{ steps.version.outputs.version }}
+          body: ${{ steps.changelog.outputs.changelog }}
+          draft: false
+          prerelease: false
+          files: |
+            soccer-mod-${{ steps.version.outputs.version }}.zip
+            maps-${{ steps.version.outputs.version }}.zip
+            skins-${{ steps.version.outputs.version }}.zip
+            release/manifest.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Deploy to Cloudflare Workers (self-updater)
         run: |
-          npx wrangler deploy --assets release --name soccer-mod --latest
+          npx --yes wrangler@4 deploy --assets release --name soccer-mod --latest
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

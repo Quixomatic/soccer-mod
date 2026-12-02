@@ -1,5 +1,9 @@
 # Soccer Mod - Setup Script
 # Downloads the latest SourceMod 1.12 compiler to .sourcemod-source/
+# Usage: npm run setup            (prompts before re-downloading)
+#        npm run setup -- -Force   (re-downloads without prompting)
+
+param([switch]$Force)
 
 $SM_VERSION = "1.12"
 $SM_DIR = ".sourcemod-source"
@@ -11,10 +15,12 @@ Write-Host "================" -ForegroundColor Cyan
 # Check if already set up
 if (Test-Path "$SM_DIR/addons/sourcemod/scripting/spcomp.exe") {
     Write-Host "SourceMod compiler already exists at $SM_DIR/" -ForegroundColor Yellow
-    $confirm = Read-Host "Re-download latest version? (y/N)"
-    if ($confirm -ne "y") {
-        Write-Host "Setup cancelled."
-        exit 0
+    if (-not $Force) {
+        $confirm = Read-Host "Re-download latest version? (y/N)"
+        if ($confirm -ne "y") {
+            Write-Host "Setup cancelled."
+            exit 0
+        }
     }
     Remove-Item -Recurse -Force $SM_DIR
 }

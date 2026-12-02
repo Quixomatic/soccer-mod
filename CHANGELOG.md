@@ -1,5 +1,15 @@
 # Soccer Mod Changelog
 
+## 1.5.27
+
+### Changes
+- **Build toolchain refresh**: Compiled with SourceMod 1.12.0.7264 (latest 1.12 build). Bytecode format unchanged, so this still loads on older 1.12 servers
+- **CI updates**: Bumped GitHub Actions to current majors (checkout v7, action-gh-release v3, Pages actions v5/v6, all on the Node 24 runtime) and pinned wrangler to v4 for the self-updater deploy
+- **Release manifest**: The `manifest.json` attached to GitHub Releases now includes file sizes, matching the one served to the self-updater
+- **Setup script**: `npm run setup -- -Force` re-downloads the compiler without prompting
+
+---
+
 ## 1.5.26
 
 ### New
